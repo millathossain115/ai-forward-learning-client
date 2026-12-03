@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 
 export type TopicId =
+  | 'overview'
   | 'dsa-directory'
   | 'foundations'
   | 'array'
@@ -101,11 +102,10 @@ export interface NavSection {
 
 export const NAV_SECTIONS: NavSection[] = [
   {
-    title: '0. Directories',
-    phase: 'Course Navigation',
+    title: '0. Overview',
+    phase: 'Platform Home',
     items: [
-      { id: 'dsa-directory', label: 'DSA & Algorithms Directory', icon: Binary, status: 'ready', tag: 'DSA' },
-      { id: 'db-directory', label: 'Database & DBMS Directory', icon: Database, status: 'ready', tag: 'DBMS' },
+      { id: 'overview', label: 'Overview & Track Directory', icon: Compass, status: 'ready', tag: 'Home' },
     ],
   },
   {

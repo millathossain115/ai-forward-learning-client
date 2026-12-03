@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import FlowLogicLogo from '@/components/FlowLogicLogo';
+import DeveloperCredit from '@/components/DeveloperCredit';
 import {
   ChevronDown,
   ChevronRight,
@@ -139,7 +140,7 @@ export default function Sidebar({
               return (
                 <Link
                   key={item.id}
-                  href={`/topics/${item.id}`}
+                  href={item.id === 'overview' ? '/' : `/topics/${item.id}`}
                   className={`p-2 rounded-lg transition-colors ${
                     isActive
                       ? 'bg-[#1c1f29] text-amber-400 border border-white/[0.14]'
@@ -244,7 +245,7 @@ export default function Sidebar({
                         className="space-y-0.5"
                       >
                         <Link
-                          href={`/topics/${item.id}`}
+                          href={item.id === 'overview' ? '/' : `/topics/${item.id}`}
                           onClick={() => {
                             if (hasSubItems) {
                               toggleSubmenu(item.id);
@@ -330,12 +331,8 @@ export default function Sidebar({
       </div>
 
       {/* Footer Info */}
-      <div className="px-4 py-3 border-t border-white/[0.08] text-xs font-mono text-[#686c7d] flex items-center justify-between">
-        <span>Forward Learning</span>
-        <span className="text-[#9ca0b0] flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          Active
-        </span>
+      <div className="px-4 py-3 border-t border-white/[0.08]">
+        <DeveloperCredit />
       </div>
     </aside>
   );

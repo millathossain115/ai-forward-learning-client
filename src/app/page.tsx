@@ -20,7 +20,7 @@ async function HomeContent({
       redirect(`/topics/${topic}`);
     }
   }
-  return <TopicRenderer topicId="foundations" />;
+  return <TopicRenderer topicId="overview" />;
 }
 
 export default function Home({

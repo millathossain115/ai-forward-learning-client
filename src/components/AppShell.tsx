@@ -17,7 +17,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const rawTopic = params?.topic;
   const activeTopic: TopicId =
-    rawTopic && rawTopic in TOPIC_METADATA ? (rawTopic as TopicId) : 'foundations';
+    rawTopic && rawTopic in TOPIC_METADATA ? (rawTopic as TopicId) : 'overview';
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -67,7 +67,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleSelectTopic = (id: TopicId, sectionId?: string) => {
     const hash = sectionId ? `#${sectionId}` : '';
-    router.push(`/topics/${id}${hash}`);
+    router.push(id === 'overview' ? `/${hash}` : `/topics/${id}${hash}`);
   };
 
   const meta = TOPIC_METADATA[activeTopic] || {

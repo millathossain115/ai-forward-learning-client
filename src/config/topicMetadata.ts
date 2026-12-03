@@ -7,6 +7,11 @@ export interface TopicMeta {
 }
 
 export const TOPIC_METADATA: Record<TopicId, TopicMeta> = {
+  overview: {
+    category: '0. Overview',
+    title: 'Platform Overview & Track Directory',
+    description: 'Unified home and live curriculum directory across DSA & Algorithms, Database & DBMS, and Forward AI Engineering.',
+  },
   'dsa-directory': {
     category: '0. Directories',
     title: '0. DSA & Algorithms Directory',

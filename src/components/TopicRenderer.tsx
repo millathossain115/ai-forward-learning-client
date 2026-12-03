@@ -9,6 +9,7 @@ import { TOPIC_METADATA } from '@/config/topicMetadata';
 import { useLanguage } from '@/context/LanguageContext';
 import TopicSkeleton from '@/components/TopicSkeleton';
 
+const OverviewHome = dynamic(() => import('@/components/OverviewHome'), { loading: () => <TopicSkeleton /> });
 const DsaDirectoryTopic = dynamic(() => import('@/phase0-recap/DSA/topics/Directory/DsaDirectoryTopic'), { loading: () => <TopicSkeleton /> });
 const FoundationsTopic = dynamic(() => import('@/phase0-recap/DSA/topics/Foundations/FoundationsTopic'), { loading: () => <TopicSkeleton /> });
 const ArrayTopic = dynamic(() => import('@/phase0-recap/DSA/topics/Array/ArrayTopic'), { loading: () => <TopicSkeleton /> });
@@ -102,6 +103,8 @@ export default function TopicRenderer({ topicId }: { topicId: TopicId }) {
 
   const renderTopicBody = () => {
     switch (topicId) {
+    case 'overview':
+      return <OverviewHome onNavigate={handleNavigateTopic} />;
     case 'dsa-directory':
       return <DsaDirectoryTopic onNavigate={handleNavigateTopic} />;
     case 'foundations':
@@ -191,7 +194,7 @@ export default function TopicRenderer({ topicId }: { topicId: TopicId }) {
     case 'db-lesson18':
       return <DatabaseLesson18Topic onNavigate={handleNavigateTopic} />;
     default:
-      return <FoundationsTopic />;
+      return <OverviewHome onNavigate={handleNavigateTopic} />;
     }
   };
 
