@@ -189,6 +189,18 @@ export default function Lesson7PracticeSchema() {
         )}
       </div>
 
+      {/* Floating Quick-Access Schema Button (visible anywhere while scrolling Lesson 7) */}
+      <button
+        type="button"
+        onClick={() => setIsPopupOpen(true)}
+        aria-label={language === 'bn' ? 'প্র্যাকটিস টেবিলগুলো দেখুন' : 'View Practice Schema Tables'}
+        title={language === 'bn' ? '৩টি প্র্যাকটিস টেবিল পপ-আপ দেখুন' : 'Quick-view Students, Courses & Enrollments tables'}
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#131824]/95 hover:bg-[#1a2234] backdrop-blur-md border border-cyan-500/40 shadow-lg shadow-black/50 text-xs font-mono font-medium text-cyan-300 hover:text-white transition-all cursor-pointer"
+      >
+        <Database className="w-4 h-4 stroke-[1.5]" aria-hidden="true" />
+        <span>{language === 'bn' ? 'টেবিল দেখুন (৩টি)' : 'Schema Tables (3)'}</span>
+      </button>
+
       {/* Fullscreen Popup Modal */}
       {isPopupOpen && (
         <div

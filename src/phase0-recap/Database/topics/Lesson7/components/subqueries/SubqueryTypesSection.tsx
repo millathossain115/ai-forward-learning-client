@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Layers, Maximize2, X } from 'lucide-react';
+import { Layers, Maximize2, X, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import DualText from '@/components/DualText';
 
@@ -23,6 +23,10 @@ interface SubqueryTypeConfig {
   outcomeBn: string;
   problemEn: string;
   problemBn: string;
+  innerStepEn: string;
+  innerStepBn: string;
+  innerOutputValue: string;
+  outerResolvedCode: string;
   sql: string;
   headers: string[];
   rows: string[][];
@@ -49,6 +53,10 @@ const SUBQUERY_TYPES_DATA: SubqueryTypeConfig[] = [
     outcomeBn: 'একবার গড় GPA (3.5833) বের করে তার চেয়ে বেশি পাওয়া ৩ জন শিক্ষার্থীকে দেখায়।',
     problemEn: 'Problem: Find students scoring above the overall class average.',
     problemBn: 'সমস্যা: ক্লাসের গড় GPA-এর চেয়ে বেশি পাওয়া শিক্ষার্থী খুঁজুন।',
+    innerStepEn: 'Inner query computes AVG(GPA) once',
+    innerStepBn: 'ভেতরের কুয়েরি একবার AVG(GPA) বের করে',
+    innerOutputValue: '3.5833',
+    outerResolvedCode: 'WHERE GPA > 3.5833',
     sql: `SELECT Name, GPA\nFROM Students\nWHERE GPA > (SELECT AVG(GPA) FROM Students);`,
     headers: ['Name', 'GPA'],
     rows: [
@@ -77,6 +85,10 @@ const SUBQUERY_TYPES_DATA: SubqueryTypeConfig[] = [
     outcomeBn: 'A বা A+ পাওয়া Student_ID-গুলো এনে তাদের নাম, ডিপার্টমেন্ট ও GPA দেখায়।',
     problemEn: "Problem: Find all students who earned an 'A' or 'A+' grade in any course.",
     problemBn: "সমস্যা: যেকোনো কোর্সে 'A' বা 'A+' গ্রেড পাওয়া শিক্ষার্থীদের তালিকা বের করুন।",
+    innerStepEn: 'Inner query returns matching Student_ID list',
+    innerStepBn: 'ভেতরের কুয়েরি ম্যাচ হওয়া Student_ID তালিকা দেয়',
+    innerOutputValue: '[101, 103]',
+    outerResolvedCode: 'WHERE Student_ID IN (101, 103)',
     sql: `SELECT Name, Department, GPA\nFROM Students\nWHERE Student_ID IN (\n    SELECT Student_ID FROM Enrollments\n    WHERE Grade IN ('A', 'A+')\n);`,
     headers: ['Name', 'Department', 'GPA'],
     rows: [
@@ -104,6 +116,10 @@ const SUBQUERY_TYPES_DATA: SubqueryTypeConfig[] = [
     outcomeBn: 'প্রতি ডিপার্টমেন্টের সর্বোচ্চ GPA বের করে ৩ ডিপার্টমেন্টের সেরা ৩ জনকে দেখায়।',
     problemEn: 'Problem: Find the top-scoring student in every department at once.',
     problemBn: 'সমস্যা: একসাথে প্রতি ডিপার্টমেন্টের সর্বোচ্চ GPA-ধারী শিক্ষার্থী খুঁজুন।',
+    innerStepEn: 'Inner query computes (Dept, MAX(GPA)) pairs',
+    innerStepBn: 'ভেতরের কুয়েরি (Dept, MAX(GPA)) জোড়া বের করে',
+    innerOutputValue: "('CSE', 3.90), ('BBA', 3.70), ('EEE', 3.20)",
+    outerResolvedCode: "WHERE (Department, GPA) IN (('CSE', 3.90), ('BBA', 3.70), ('EEE', 3.20))",
     sql: `SELECT Name, Department, GPA\nFROM Students\nWHERE (Department, GPA) IN (\n    SELECT Department, MAX(GPA)\n    FROM Students GROUP BY Department\n);`,
     headers: ['Name', 'Department', 'GPA'],
     rows: [
@@ -132,6 +148,10 @@ const SUBQUERY_TYPES_DATA: SubqueryTypeConfig[] = [
     outcomeBn: 'প্রতিটি শিক্ষার্থীকে তার নিজ ডিপার্টমেন্টের গড়ের সাথে মিলিয়ে যোগ্য ৩ জনকে আউটপুটে রাখে।',
     problemEn: "Problem: Find students beating their own department's average GPA.",
     problemBn: 'সমস্যা: নিজ ডিপার্টমেন্টের গড় GPA-এর চেয়ে বেশি পাওয়া শিক্ষার্থী খুঁজুন।',
+    innerStepEn: 'Inner query computes avg per outer row S.Department',
+    innerStepBn: 'প্রতিটি সারির S.Department অনুযায়ী গড় বের হয়',
+    innerOutputValue: 'CSE: 3.73 | BBA: 3.55 | EEE: 3.20',
+    outerResolvedCode: 'Rahim 3.80>3.73 ✓  |  Sumaiya 3.90>3.73 ✓  |  Ayesha 3.70>3.55 ✓',
     sql: `SELECT S.Name, S.Department, S.GPA\nFROM Students S\nWHERE S.GPA > (\n    SELECT AVG(S2.GPA) FROM Students S2\n    WHERE S2.Department = S.Department\n);`,
     headers: ['Name', 'Department', 'GPA'],
     rows: [
@@ -145,6 +165,55 @@ const SUBQUERY_TYPES_DATA: SubqueryTypeConfig[] = [
     efficiencyBn: 'এফিশিয়েন্সি: প্রতি সারির জন্য চলে (বড় টেবিলে CTE/JOIN ভালো)।',
   },
 ];
+
+function SubqueryExecutionFlow({ config, language }: { config: SubqueryTypeConfig; language: string }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_auto] items-stretch gap-2">
+      <div className="p-2.5 rounded-lg bg-[#0a0d14] border border-cyan-500/25 space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-semibold">
+            {language === 'bn' ? '১. ইনার কুয়েরি আউটপুট' : '1. Inner Query Returns'}
+          </span>
+        </div>
+        <p className="text-[11px] text-zinc-400 font-sans">
+          {language === 'bn' ? config.innerStepBn : config.innerStepEn}
+        </p>
+        <code className="block px-2 py-1 rounded bg-[#131824] border border-white/[0.06] text-[11px] font-mono text-cyan-300 break-all">
+          {config.innerOutputValue}
+        </code>
+      </div>
+
+      <div className="hidden md:flex items-center justify-center text-zinc-500">
+        <ArrowRight className="w-4 h-4 stroke-[1.5]" aria-hidden="true" />
+      </div>
+
+      <div className="p-2.5 rounded-lg bg-[#0a0d14] border border-amber-500/25 space-y-1">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-semibold block">
+          {language === 'bn' ? '২. আউটার ফিল্টারে প্রয়োগ' : '2. Passed to Outer Filter'}
+        </span>
+        <p className="text-[11px] text-zinc-400 font-sans">
+          {language === 'bn' ? 'প্রাপ্ত মানটি বাইরের শর্তে বসে' : 'Outer query filters rows using this value'}
+        </p>
+        <code className="block px-2 py-1 rounded bg-[#131824] border border-white/[0.06] text-[11px] font-mono text-amber-300 break-all">
+          {config.outerResolvedCode}
+        </code>
+      </div>
+
+      <div className="hidden md:flex items-center justify-center text-zinc-500">
+        <ArrowRight className="w-4 h-4 stroke-[1.5]" aria-hidden="true" />
+      </div>
+
+      <div className="p-2.5 rounded-lg bg-[#0a0d14] border border-emerald-500/25 flex flex-col justify-center items-start md:items-center text-left md:text-center min-w-[110px]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">
+          {language === 'bn' ? '৩. ফাইনাল' : '3. Final'}
+        </span>
+        <span className="text-sm font-mono font-bold text-emerald-300 mt-0.5">
+          {config.rows.length} {language === 'bn' ? 'টি সারি' : 'rows'}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export default function SubqueryTypesSection() {
   const { language } = useLanguage();
@@ -249,6 +318,8 @@ export default function SubqueryTypesSection() {
             bn={activeConfig.problemBn}
           />
 
+          <SubqueryExecutionFlow config={activeConfig} language={language} />
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
             <pre className="p-3 bg-[#0a0d14] rounded-lg text-xs font-mono text-emerald-400 overflow-x-auto border border-white/[0.06] flex items-center">
               {activeConfig.sql}
@@ -340,6 +411,8 @@ export default function SubqueryTypesSection() {
                 en={activeConfig.problemEn}
                 bn={activeConfig.problemBn}
               />
+
+              <SubqueryExecutionFlow config={activeConfig} language={language} />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <pre className="p-4 bg-[#0a0d14] rounded-xl text-sm font-mono text-emerald-400 overflow-x-auto border border-white/[0.08] leading-relaxed">

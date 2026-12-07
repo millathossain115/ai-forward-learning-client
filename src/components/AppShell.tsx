@@ -7,6 +7,7 @@ import Sidebar, { TopicId } from '@/components/Sidebar';
 import { TOPIC_METADATA } from '@/config/topicMetadata';
 import WelcomeModal from '@/components/WelcomeModal';
 import LanguageToggle from '@/components/LanguageToggle';
+import FullscreenToggle from '@/components/FullscreenToggle';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const params = useParams<{ topic?: string }>();
@@ -95,6 +96,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-3 text-xs font-mono shrink-0">
             <LanguageToggle />
+            <FullscreenToggle />
           </div>
         </header>
 
